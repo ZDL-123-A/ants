@@ -118,11 +118,11 @@ class Ant(Insect):
             place.ant = self
         else:
             # BEGIN Problem 8b
-            annt = place.ant
-            if annt.can_contain(self):
-                annt.store_ant(self)
-            elif self.can_contain(annt):
-                self.store_ant(annt)
+            w = place.ant
+            if w.can_contain(self):
+                w.store_ant(self)
+            elif self.can_contain(w):
+                self.store_ant(w)
                 place.ant = self
             else:
                 assert False, 'Too many ants in {0}'.format(place)
@@ -141,9 +141,9 @@ class Ant(Insect):
     def double(self):
         """Double this ants's damage, if it has not already been doubled."""
         # BEGIN Problem 12
-        if not hasattr(self, "doubled_flag"):
+        if not hasattr(self, "k"):
             self.damage *= 2
-            self.doubled_flag = True
+            self.k = True
         # END Problem 12
 
 
@@ -182,13 +182,13 @@ class ThrowerAnt(Ant):
         This method returns None if there is no such Bee (or none in range).
         """
         # BEGIN Problem 3 and 4
-        n = self.place
-        d = 0
-        while n is not None and not n.is_hive:
-            if n.bees and self.min_range <= d <= self.max_range:
-                return random_bee(n.bees)
-            n = n.entrance
-            d += 1
+        q = self.place
+        j = 0
+        while q is not None and not q.is_hive:
+            if q.bees and self.min_range <= j <= self.max_range:
+                return random_bee(q.bees)
+            q = q.entrance
+            j += 1
         return None
         # END Problem 3 and 4
 
@@ -263,13 +263,13 @@ class FireAnt(Ant):
         the additional damage if the fire ant dies.
         """
         # BEGIN Problem 5
-        listofbees = list(self.place.bees)
-        for bee in listofbees:
-            bee.reduce_health(amount)
+        y = list(self.place.bees)
+        for j in y:
+            j.reduce_health(amount)
         self.health -= amount
         if self.health <= 0:
-            for bee in list(self.place.bees):
-                bee.reduce_health(self.damage)
+            for j in list(self.place.bees):
+                j.reduce_health(self.damage)
             self.zero_health_callback()
             self.place.remove_insect(self)
         # END Problem 5
@@ -293,15 +293,15 @@ class HungryAnt(Ant):
     chew_duration = 3
     def __init__(self, health=1):
         super().__init__(health)
-        self.chewing = 0
+        self.m = 0
     def action(self, gamestate):
-        if self.chewing > 0:
-            self.chewing -= 1
+        if self.m > 0:
+            self.m -= 1
         else:
-            target = random_bee(self.place.bees)
-            if target:
-                target.reduce_health(target.health)
-                self.chewing = self.chew_duration
+            s = random_bee(self.place.bees)
+            if s:
+                s.reduce_health(s.health)
+                self.m = self.chew_duration
 # END Problem 7
 
 
@@ -371,8 +371,8 @@ class TankAnt(ContainerAnt):
     def __init__(self, health=2):
         super().__init__(health)
     def action(self, gamestate):
-        for bee in list(self.place.bees):
-            bee.reduce_health(self.damage)
+        for j in list(self.place.bees):
+            j.reduce_health(self.damage)
         if self.ant_contained and self.ant_contained.health > 0:
             self.ant_contained.action(gamestate)
 # END Problem 9
@@ -419,14 +419,14 @@ class QueenAnt(ThrowerAnt):
         """
         # BEGIN Problem 12
         super().action(gamestate)
-        current_place = self.place.exit
-        while current_place is not None:
-            ant = current_place.ant
-            if ant:
-                ant.double()
-                if hasattr(ant, "ant_contained") and ant.ant_contained:
-                    ant.ant_contained.double()
-            current_place = current_place.exit
+        q = self.place.exit
+        while q is not None:
+            w = q.ant
+            if w:
+                w.double()
+                if hasattr(w, "ant_contained") and w.ant_contained:
+                    w.ant_contained.double()
+            q = q.exit
         # END Problem 12
 
     def reduce_health(self, amount):
