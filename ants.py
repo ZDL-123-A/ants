@@ -103,7 +103,6 @@ class Ant(Insect):
 
     def __init__(self, health=1):
         super().__init__(health)
-        self.wflag = None
 
     def can_contain(self, other):
         return False
@@ -144,7 +143,7 @@ class Ant(Insect):
         # BEGIN Problem 12
         if not hasattr(self, "doubled_flag"):
             self.damage *= 2
-            self.wflag = True
+            self.doubled_flag = True
         # END Problem 12
 
 
