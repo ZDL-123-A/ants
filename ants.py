@@ -26,7 +26,8 @@ class Place:
         self.entrance = None  # A Place
         # Phase 1: Add an entrance to the exit
         # BEGIN Problem 2
-        "*** YOUR CODE HERE ***"
+        if exit is not None:
+            exit.entrance = self
         # END Problem 2
         if self.exit is not None:
             self.exit.entrance = self
@@ -147,7 +148,7 @@ class Ant(Insect):
     def double(self):
         """Double this ants's damage, if it has not already been doubled."""
         # BEGIN Problem 12
-        "*** YOUR CODE HERE ***"
+        
         # END Problem 12
         if not self.damage_doubled:
             self.damage *= 2
@@ -169,7 +170,7 @@ class HarvesterAnt(Ant):
         gamestate -- The GameState, used to access game state information.
         """
         # BEGIN Problem 1
-        "*** YOUR CODE HERE ***"
+        
         # END Problem 1
         gamestate.food += 1
 
@@ -275,8 +276,6 @@ class FireAnt(Ant):
         the additional damage if the fire ant dies.
         """
         # BEGIN Problem 5
-        "*** YOUR CODE HERE ***"
-        # END Problem 5
         place = self.place
         super().reduce_health(amount)
         reflect = amount
@@ -284,6 +283,7 @@ class FireAnt(Ant):
             reflect += self.damage
         for bee in list(place.bees):
             bee.reduce_health(reflect)
+        # END Problem 5
 
 
 # BEGIN Problem 6
@@ -333,15 +333,13 @@ class ContainerAnt(Ant):
 
     def can_contain(self, other):
         # BEGIN Problem 8a
-        "*** YOUR CODE HERE ***"
-        # END Problem 8a
         return self.ant_contained is None and not other.is_container
+        # END Problem 8a
     
     def store_ant(self, ant):
         # BEGIN Problem 8a
-        "*** YOUR CODE HERE ***"
-        # END Problem 8a
         self.ant_contained = ant
+        # END Problem 8a
 
     def remove_ant(self, ant):
         if self.ant_contained is not ant:
@@ -360,10 +358,9 @@ class ContainerAnt(Ant):
 
     def action(self, gamestate):
         # BEGIN Problem 8a
-        "*** YOUR CODE HERE ***"
-        # END Problem 8a
         if self.ant_contained is not None:
             self.ant_contained.action(gamestate)
+        # END Problem 8a
 
 class BodyguardAnt(ContainerAnt):
     """BodyguardAnt provides protection to other Ants."""
@@ -405,11 +402,11 @@ class Water(Place):
         """Add an Insect to this place. If the insect is not waterproof, reduce
         its health to 0."""
         # BEGIN Problem 10
-        "*** YOUR CODE HERE ***"
-        # END Problem 10
         super().add_insect(insect)
         if not insect.is_waterproof:
             insect.reduce_health(insect.health)
+        # END Problem 10
+        
         
 class ScubaThrower(ThrowerAnt):
     """ScubaThrower is a ThrowerAnt that is waterproof."""
@@ -442,7 +439,15 @@ class QueenAnt(ThrowerAnt):
         in her tunnel.
         """
         # BEGIN Problem 12
-        "*** YOUR CODE HERE ***"
+        if not self.damage_doubled:
+            self.damage_doubled = True
+            place = self.place.exit
+            while place is not None:
+                if place.ant is not None:
+                    place.ant.double()
+                    if place.ant.is_container and place.ant.ant_contained is not None:
+                        place.ant.ant_contained.double()
+                place = place.exit
         # END Problem 12
         super().action(gamestate)
         place = self.place.exit
@@ -458,7 +463,15 @@ class QueenAnt(ThrowerAnt):
         remaining, signal the end of the game.
         """
         # BEGIN Problem 12
-        "*** YOUR CODE HERE ***"
+        if not self.damage_doubled:
+            self.damage_doubled = True
+            place = self.place.exit
+            while place is not None:
+                if place.ant is not None:
+                    place.ant.double()
+                    if place.ant.is_container and place.ant.ant_contained is not None:
+                        place.ant.ant_contained.double()
+                place = place.exit
         # END Problem 12
         super().reduce_health(amount)
         if self.health <= 0:
