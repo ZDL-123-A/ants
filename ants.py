@@ -51,7 +51,7 @@ class Insect:
     """An Insect, the base class of Ant and Bee, has health and a Place."""
 
     next_id = 0  # Every insect gets a unique id number
-    damage = 0
+    damage =0
     is_waterproof = False
     # ADD CLASS ATTRIBUTES HERE
 
