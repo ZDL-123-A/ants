@@ -26,6 +26,8 @@ class Place:
         self.entrance = None  # A Place
         # Phase 1: Add an entrance to the exit
         # BEGIN Problem 2
+        if self.exit is not None:
+            self.exit.entrance = self
         "*** YOUR CODE HERE ***"
         # END Problem 2
 
@@ -133,6 +135,9 @@ class Ant(Insect):
     def double(self):
         """Double this ants's damage, if it has not already been doubled."""
         # BEGIN Problem 12
+        if not self.is_damage_doubled:
+            self.damage *= 2
+            self.is_damage_doubled = True
         "*** YOUR CODE HERE ***"
         # END Problem 12
 
@@ -150,6 +155,7 @@ class HarvesterAnt(Ant):
         gamestate -- The GameState, used to access game state information.
         """
         # BEGIN Problem 1
+        gamestate.food += 1
         "*** YOUR CODE HERE ***"
         # END Problem 1
 
@@ -239,6 +245,12 @@ class FireAnt(Ant):
         the additional damage if the fire ant dies.
         """
         # BEGIN Problem 5
+        for bee in self.place.bees[:]:
+            bee.reduce_health(amount)
+        super().reduce_health(amount)
+        if self.health <= 0:
+            for bee in self.place.bees[:]:
+                bee.reduce_health(self.damage)
         "*** YOUR CODE HERE ***"
         # END Problem 5
 
@@ -263,11 +275,13 @@ class ContainerAnt(Ant):
 
     def can_contain(self, other):
         # BEGIN Problem 8a
+        return self.ant_contained is None and not other.is_container
         "*** YOUR CODE HERE ***"
         # END Problem 8a
 
     def store_ant(self, ant):
         # BEGIN Problem 8a
+        self.ant_contained = ant
         "*** YOUR CODE HERE ***"
         # END Problem 8a
 
@@ -288,6 +302,8 @@ class ContainerAnt(Ant):
 
     def action(self, gamestate):
         # BEGIN Problem 8a
+        if self.ant_contained is not None:
+            self.ant_contained.action(gamestate)
         "*** YOUR CODE HERE ***"
         # END Problem 8a
 
@@ -314,6 +330,9 @@ class Water(Place):
         """Add an Insect to this place. If the insect is not waterproof, reduce
         its health to 0."""
         # BEGIN Problem 10
+        if not insect.waterproof:
+            insect.reduce_health(insect.health)
+        super().add_insect(insect)
         "*** YOUR CODE HERE ***"
         # END Problem 10
 
@@ -337,6 +356,15 @@ class QueenAnt(ThrowerAnt):
         in her tunnel.
         """
         # BEGIN Problem 12
+        super().action(gamestate)
+        current = self.place.entrance
+        while current is not None:
+            ant = current.ant
+            if ant is not None:
+                ant.double()
+                if hasattr(ant, 'ant_contained') and ant.ant_contained is not None:
+                    ant.ant_contained.double()
+            current = current.entrance
         "*** YOUR CODE HERE ***"
         # END Problem 12
 
@@ -345,6 +373,7 @@ class QueenAnt(ThrowerAnt):
         remaining, signal the end of the game.
         """
         # BEGIN Problem 12
+        gamestate.lose = True
         "*** YOUR CODE HERE ***"
         # END Problem 12
 
@@ -370,6 +399,8 @@ class NinjaAnt(Ant):
 
     def action(self, gamestate):
         # BEGIN Problem Optional 1
+        for bee in self.place.bees[:]:
+            bee.reduce_health(self.damage)
         "*** YOUR CODE HERE ***"
         # END Problem Optional 1
 
