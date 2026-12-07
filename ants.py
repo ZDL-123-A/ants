@@ -27,7 +27,8 @@ class Place:
         # Phase 1: Add an entrance to the exit
         # BEGIN Problem 2
         "*** YOUR CODE HERE ***"
-        # END Problem 2
+        if exit is not None:
+            exit.entrance = self
 
     def add_insect(self, insect):
         """Asks the insect to add itself to this place. This method exists so
@@ -135,7 +136,9 @@ class Ant(Insect):
         # BEGIN Problem 12
         "*** YOUR CODE HERE ***"
         # END Problem 12
-
+        if not hasattr(self, "_doubled"):
+            self.damage *= 2
+            self._doubled = True
 
 class HarvesterAnt(Ant):
     """HarvesterAnt produces 1 additional food per turn for the colony."""
@@ -241,7 +244,13 @@ class FireAnt(Ant):
         # BEGIN Problem 5
         "*** YOUR CODE HERE ***"
         # END Problem 5
-
+        place = self.place
+        super().reduce_health(amount)
+        for bee in place.bees[:]:
+            bee.reduce_health(amount)
+        if self.health <= 0:
+            for bee in place.bees[:]:
+                bee.reduce_health(self.damage)
 # BEGIN Problem 6
 # The WallAnt class
 # END Problem 6
@@ -316,7 +325,9 @@ class Water(Place):
         # BEGIN Problem 10
         "*** YOUR CODE HERE ***"
         # END Problem 10
-
+        super().add_insect(insect)
+        if not insect.is_waterproof:
+            insect.reduce_health(insect.health)
 # BEGIN Problem 11
 # The ScubaThrower class
 # END Problem 11
@@ -339,7 +350,15 @@ class QueenAnt(ThrowerAnt):
         # BEGIN Problem 12
         "*** YOUR CODE HERE ***"
         # END Problem 12
-
+        super().action(gamestate)
+        current = self.place.exit
+        while current is not None:
+            ant = current.ant
+            if ant is not None:
+                ant.double()
+                if ant.is_container and ant.ant_contained is not None:
+                    ant.ant_contained.double()
+            current = current.exit
     def reduce_health(self, amount):
         """Reduce health by AMOUNT, and if the QueenAnt has no health
         remaining, signal the end of the game.
@@ -347,7 +366,9 @@ class QueenAnt(ThrowerAnt):
         # BEGIN Problem 12
         "*** YOUR CODE HERE ***"
         # END Problem 12
-
+        super().reduce_health(amount)
+        if self.health <= 0:
+            ants_lose()
 
 
 
