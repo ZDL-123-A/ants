@@ -26,7 +26,8 @@ class Place:
         self.entrance = None  # A Place
         # Phase 1: Add an entrance to the exit
         # BEGIN Problem 2
-        "*** YOUR CODE HERE ***"
+        if self.exit is not None:
+            self.exit.entrance = self
         # END Problem 2
 
     def add_insect(self, insect):
@@ -50,6 +51,7 @@ class Insect:
 
     next_id = 0  # Every insect gets a unique id number
     damage = 0
+    is_waterproof = False
     # ADD CLASS ATTRIBUTES HERE
 
     def __init__(self, health, place=None):
@@ -115,12 +117,14 @@ class Ant(Insect):
     def add_to(self, place):
         if place.ant is None:
             place.ant = self
+        elif place.ant.can_contain(self):
+            place.ant.store_ant(self)
+        elif self.can_contain(place.ant):
+            self.store_ant(place.ant)
+            place.ant = self  # place.ant 永远指向容器
         else:
-            # BEGIN Problem 8b
             assert place.ant is None, 'Too many ants in {0}'.format(place)
-            # END Problem 8b
         Insect.add_to(self, place)
-
     def remove_from(self, place):
         if place.ant is self:
             place.ant = None
@@ -133,7 +137,9 @@ class Ant(Insect):
     def double(self):
         """Double this ants's damage, if it has not already been doubled."""
         # BEGIN Problem 12
-        "*** YOUR CODE HERE ***"
+        if not hasattr(self, 'doubled'):
+            self.damage *= 2
+            self.doubled = True
         # END Problem 12
 
 
@@ -142,6 +148,7 @@ class HarvesterAnt(Ant):
 
     name = 'Harvester'
     implemented = True
+    food_cost = 2
     # OVERRIDE CLASS ATTRIBUTES HERE
 
     def action(self, gamestate):
@@ -150,7 +157,7 @@ class HarvesterAnt(Ant):
         gamestate -- The GameState, used to access game state information.
         """
         # BEGIN Problem 1
-        "*** YOUR CODE HERE ***"
+        gamestate.food += 1
         # END Problem 1
 
 
@@ -160,6 +167,9 @@ class ThrowerAnt(Ant):
     name = 'Thrower'
     implemented = True
     damage = 1
+    food_cost = 3
+    lower_bound = 0
+    upper_bound = float('inf')
     # ADD/OVERRIDE CLASS ATTRIBUTES HERE
 
     def nearest_bee(self):
@@ -169,7 +179,15 @@ class ThrowerAnt(Ant):
         This method returns None if there is no such Bee (or none in range).
         """
         # BEGIN Problem 3 and 4
-        return random_bee(self.place.bees) # REPLACE THIS LINE
+        place = self.place
+        distance = 0
+        while place is not None and distance <= self.upper_bound:
+            if (not place.is_hive and place.bees
+                    and distance >= self.lower_bound):
+                return random_bee(place.bees)
+            place = place.entrance
+            distance += 1
+        return None # REPLACE THIS LINE
         # END Problem 3 and 4
 
     def throw_at(self, target):
@@ -201,7 +219,8 @@ class ShortThrower(ThrowerAnt):
     food_cost = 2
     # OVERRIDE CLASS ATTRIBUTES HERE
     # BEGIN Problem 4
-    implemented = False   # Change to True to view in the GUI
+    implemented = True
+    upper_bound = 3  # Change to True to view in the GUI
     # END Problem 4
 
 
@@ -212,7 +231,8 @@ class LongThrower(ThrowerAnt):
     food_cost = 2
     # OVERRIDE CLASS ATTRIBUTES HERE
     # BEGIN Problem 4
-    implemented = False   # Change to True to view in the GUI
+    implemented = True
+    lower_bound = 5  # Change to True to view in the GUI
     # END Problem 4
 
 
@@ -224,7 +244,7 @@ class FireAnt(Ant):
     food_cost = 5
     # OVERRIDE CLASS ATTRIBUTES HERE
     # BEGIN Problem 5
-    implemented = False   # Change to True to view in the GUI
+    implemented = True  # Change to True to view in the GUI
     # END Problem 5
 
     def __init__(self, health=3):
@@ -239,14 +259,43 @@ class FireAnt(Ant):
         the additional damage if the fire ant dies.
         """
         # BEGIN Problem 5
-        "*** YOUR CODE HERE ***"
+        bees = list(self.place.bees)  # ① 先拷贝：死亡后 self.place 会变 None
+        reflected = amount + (self.damage if self.health <= amount else 0)
+        super().reduce_health(amount)  # ② 调父类，别写 self.reduce_health
+        for bee in bees:  # ③ 遍历副本
+            bee.reduce_health(reflected)
         # END Problem 5
 
 # BEGIN Problem 6
+class WallAnt(Ant):
+    name = 'Wall'
+    food_cost = 4
+    implemented = True
+
+    def __init__(self, health=4):
+        super().__init__(health)
 # The WallAnt class
 # END Problem 6
 
 # BEGIN Problem 7
+class HungryAnt(Ant):
+    name = 'Hungry'
+    food_cost = 4
+    chewing_turns = 3                  # 类属性
+    implemented = True
+
+    def __init__(self, health=1):
+        super().__init__(health)
+        self.turns_to_chew = 0         # 实例属性，不能写成类属性
+
+    def action(self, gamestate):
+        if self.turns_to_chew > 0:
+            self.turns_to_chew -= 1
+        else:
+            bee = random_bee(self.place.bees)
+            if bee is not None:
+                bee.reduce_health(bee.health)
+                self.turns_to_chew = self.chewing_turns
 # The HungryAnt Class
 # END Problem 7
 
@@ -263,12 +312,12 @@ class ContainerAnt(Ant):
 
     def can_contain(self, other):
         # BEGIN Problem 8a
-        "*** YOUR CODE HERE ***"
+        return self.ant_contained is None and not other.is_container
         # END Problem 8a
 
     def store_ant(self, ant):
         # BEGIN Problem 8a
-        "*** YOUR CODE HERE ***"
+        self.ant_contained = ant
         # END Problem 8a
 
     def remove_ant(self, ant):
@@ -280,15 +329,14 @@ class ContainerAnt(Ant):
         # Special handling for container ants
         if place.ant is self:
             # Container was removed. Contained ant should remain in the game
-            place.ant = place.ant.ant_contained
-            Insect.remove_from(self, place)
-        else:
-            # default to normal behavior
-            Ant.remove_from(self, place)
+            place.ant = self.ant_contained
+            self.ant_contained = None
+        Insect.remove_from(self, place)
 
     def action(self, gamestate):
         # BEGIN Problem 8a
-        "*** YOUR CODE HERE ***"
+        if self.ant_contained is not None:
+            self.ant_contained.action(gamestate)
         # END Problem 8a
 
 
@@ -299,10 +347,26 @@ class BodyguardAnt(ContainerAnt):
     food_cost = 4
     # OVERRIDE CLASS ATTRIBUTES HERE
     # BEGIN Problem 8c
-    implemented = False   # Change to True to view in the GUI
+    implemented = True   # Change to True to view in the GUI
+
+    def __init__(self, health=2):
+        super().__init__(health)
     # END Problem 8c
 
 # BEGIN Problem 9
+class TankAnt(ContainerAnt):
+    name = 'Tank'
+    food_cost = 6
+    damage = 1
+    implemented = True
+
+    def __init__(self, health=2):
+        super().__init__(health)
+
+    def action(self, gamestate):
+        super().action(gamestate)          # 被容纳的蚂蚁照常行动
+        for bee in list(self.place.bees):  # 拷贝：蜜蜂可能边遍历边被移除
+            bee.reduce_health(self.damage)
 # The TankAnt class
 # END Problem 9
 
@@ -314,10 +378,20 @@ class Water(Place):
         """Add an Insect to this place. If the insect is not waterproof, reduce
         its health to 0."""
         # BEGIN Problem 10
-        "*** YOUR CODE HERE ***"
-        # END Problem 10
+        Place.add_insect(self, insect)  # ① 先无条件加入（复用父类）
+        if not insect.is_waterproof:
+            insect.reduce_health(insect.health)
+            # END Problem 10
 
 # BEGIN Problem 11
+class ScubaThrower(ThrowerAnt):
+    name = 'Scuba'                     # 官方是大写 S，docx 里的小写是 OCR 错
+    food_cost = 6
+    is_waterproof = True
+    implemented = True
+
+    def __init__(self, health=1):
+        super().__init__(health)
 # The ScubaThrower class
 # END Problem 11
 
@@ -329,7 +403,7 @@ class QueenAnt(ThrowerAnt):
     food_cost = 7
     # OVERRIDE CLASS ATTRIBUTES HERE
     # BEGIN Problem 12
-    implemented = False   # Change to True to view in the GUI
+    implemented = True   # Change to True to view in the GUI
     # END Problem 12
 
     def action(self, gamestate):
@@ -337,7 +411,14 @@ class QueenAnt(ThrowerAnt):
         in her tunnel.
         """
         # BEGIN Problem 12
-        "*** YOUR CODE HERE ***"
+        super().action(gamestate)  # 先照常投掷
+        place = self.place.exit  # 身后 = exit 方向（更靠近基地）
+        while place is not None:
+            if place.ant is not None:
+                place.ant.double()
+                if place.ant.is_container and place.ant.ant_contained is not None:
+                    place.ant.ant_contained.double()  # 容器里那只也要加倍
+            place = place.exit
         # END Problem 12
 
     def reduce_health(self, amount):
@@ -345,7 +426,9 @@ class QueenAnt(ThrowerAnt):
         remaining, signal the end of the game.
         """
         # BEGIN Problem 12
-        "*** YOUR CODE HERE ***"
+        super().reduce_health(amount)  # 复用父类，别复制父类逻辑
+        if self.health <= 0:
+            ants_lose()
         # END Problem 12
 
 
