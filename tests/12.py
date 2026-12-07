@@ -52,15 +52,13 @@ test = {
           'code': r"""
           >>> # Testing QueenAnt parameters
           >>> QueenAnt.food_cost
-          7cd035adf49fc93a635b4e8bb2e28bd4
-          # locked
+          7
           >>> queen = QueenAnt()
           >>> queen.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         }
       ],

@@ -83,22 +83,18 @@ test = {
           'code': r"""
           >>> # Testing Long/ShortThrower parameters
           >>> ShortThrower.food_cost
-          20d533d3e06345c8bd7072212867f2d1
-          # locked
+          2
           >>> LongThrower.food_cost
-          20d533d3e06345c8bd7072212867f2d1
-          # locked
+          2
           >>> short_t = ShortThrower()
           >>> long_t = LongThrower()
           >>> short_t.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           >>> long_t.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {

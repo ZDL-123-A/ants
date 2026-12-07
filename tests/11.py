@@ -49,20 +49,16 @@ test = {
           >>> # Testing ScubaThrower parameters
           >>> scuba = ScubaThrower()
           >>> ScubaThrower.food_cost
-          50ae32be3e31df6c59633df7fdfb3a72
-          # locked
+          6
           >>> scuba.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           >>> scuba.name
-          e1ec5a6839b22bd9d5295cbb48d6684c
-          # locked
+          'Scuba'
           >>> scuba.is_waterproof
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         }
       ],
@@ -82,14 +78,12 @@ test = {
           >>> ant = ScubaThrower()
           >>> water.add_insect(ant)
           >>> ant.place is water
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           >>> ant.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {
@@ -98,18 +92,15 @@ test = {
           >>> water = gamestate.places["water_0_2"]
           >>> ant = ThrowerAnt()
           >>> ant.is_waterproof
-          03456a09f22295a39ca84d133a26f63d
-          # locked
+          False
           >>> water.add_insect(ant)
           >>> ant.place is water
-          03456a09f22295a39ca84d133a26f63d
-          # locked
+          False
           >>> ant.health
-          73b94a1326ae2e803c3421016112207b
-          # locked
+          0
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {

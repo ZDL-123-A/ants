@@ -73,31 +73,26 @@ test = {
           >>> # Testing NinjaAnt parameters
           >>> ninja = NinjaAnt()
           >>> ninja.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           >>> NinjaAnt.food_cost
-          62674984f877ec783f37e8b8b9c264d0
-          # locked
+          5
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {
           'code': r"""
           >>> # Testing blocks_path
           >>> NinjaAnt.blocks_path
-          03456a09f22295a39ca84d133a26f63d
-          # locked
+          False
           >>> HungryAnt.blocks_path
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           >>> FireAnt.blocks_path
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {
@@ -113,21 +108,17 @@ test = {
           >>> p1.add_insect(ninja)              # Add the Bee and NinjaAnt to p1
           >>> bee.action(gamestate)
           >>> bee.place is ninja.place          # Did NinjaAnt block the Bee from moving?
-          03456a09f22295a39ca84d133a26f63d
-          # locked
+          False
           >>> bee.place is p0
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           >>> ninja.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           >>> bee.action(gamestate)
           >>> bee.place is p0                   # Did ThrowerAnt block the Bee from moving?
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {
@@ -144,21 +135,17 @@ test = {
           >>> p1.add_insect(ninja_fire)              # Add the Bee and NinjaAnt to p1
           >>> bee.action(gamestate)
           >>> bee.place is ninja_fire.place          # Did the "ninjaish" FireAnt block the Bee from moving?
-          03456a09f22295a39ca84d133a26f63d
-          # locked
+          False
           >>> bee.place is p0
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           >>> ninja_fire.health
-          d89cf7c79d5a479b0f636734143ed5e6
-          # locked
+          1
           >>> bee.action(gamestate)
           >>> bee.place is p0                   # Did ThrowerAnt block the Bee from moving?
-          c7a88a0ffd3aef026b98eef6e7557da3
-          # locked
+          True
           """,
           'hidden': False,
-          'locked': True,
+          'locked': False,
           'multiline': False
         },
         {
